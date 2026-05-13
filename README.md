@@ -16,7 +16,7 @@ What you get, in plain terms:
 - New versions of dependencies are not installed for the first 7 days after publication, so attacks that get detected and pulled within hours never reach your machine.
 - Lifecycle scripts (`postinstall` and friends) from dependencies do not run unless you have explicitly allow-listed the package.
 - Versions are pinned exactly. A caret range will not silently pull in a poisoned patch release.
-- A `preinstall` guard prevents the wrong package manager from being used by mistake.
+- A native `devEngines.packageManager` check (or a vendored `preinstall.mjs` for bun) prevents the wrong package manager from being used by mistake. No `npx` shell-out, no network call at install time.
 - For yarn, the lockfile is validated against the registry on every install, blocking lockfile-poisoning PRs.
 
 ## Quick start
@@ -66,7 +66,7 @@ Files: [`npm/.npmrc`](npm/.npmrc), [`npm/package.json`](npm/package.json), [`npm
 ### package.json additions
 
 - `engines.node = ">=20"`, `engines.npm = ">=11.10.0"`.
-- `scripts.preinstall = "npx -y only-allow npm"`. Uses [`only-allow`](https://github.com/pnpm/only-allow) (despite the name, it works for any manager) to abort if someone tries to install with pnpm, yarn, or bun.
+- `devEngines.packageManager = { name: "npm", version: ">=11.10.0", onFail: "error" }`. npm 11+ enforces this natively. If anyone runs `pnpm`, `yarn`, or `bun` in this project, the install aborts. No `npx`, no network call at install time.
 
 ### Allowlisting build scripts
 
@@ -106,7 +106,7 @@ Files: [`pnpm/pnpm-workspace.yaml`](pnpm/pnpm-workspace.yaml), [`pnpm/.npmrc`](p
 
 - `engines.node = ">=20"`, `engines.pnpm = ">=11"`.
 - `packageManager = "pnpm@11.0.0"` so corepack pins the right manager.
-- `scripts.preinstall = "npx -y only-allow pnpm"`.
+- `devEngines.packageManager = { name: "pnpm", version: ">=11", onFail: "error" }`. pnpm enforces this natively, see [pnpm docs](https://pnpm.io/package_json#devenginespackagemanager). Trying to install with npm/yarn/bun in this project fails immediately.
 
 ### Allowlisting build scripts
 
@@ -120,7 +120,7 @@ onlyBuiltDependencies:
 
 ## bun
 
-Files: [`bun/bunfig.toml`](bun/bunfig.toml), [`bun/package.json`](bun/package.json), [`bun/fix.mjs`](bun/fix.mjs).
+Files: [`bun/bunfig.toml`](bun/bunfig.toml), [`bun/package.json`](bun/package.json), [`bun/preinstall.mjs`](bun/preinstall.mjs), [`bun/fix.mjs`](bun/fix.mjs).
 
 ### bunfig.toml `[install]`
 
@@ -135,7 +135,7 @@ Files: [`bun/bunfig.toml`](bun/bunfig.toml), [`bun/package.json`](bun/package.js
 
 - `engines.node = ">=20"`, `engines.bun = ">=1.3"`.
 - `trustedDependencies = []`. Bun does not run dependency lifecycle scripts by default. To allow one, add its name to this array.
-- `scripts.preinstall = "npx -y only-allow bun"`.
+- `scripts.preinstall = "node ./preinstall.mjs"`. Bun does not yet honor `devEngines.packageManager` (tracked in [oven-sh/bun#26512](https://github.com/oven-sh/bun/issues/26512)), so this folder ships a tiny vendored `preinstall.mjs` that reads `npm_config_user_agent` and aborts if the manager is not bun. No `npx`, no network call. Swap to `devEngines` once bun supports it.
 
 ### Allowlisting build scripts
 
@@ -166,7 +166,7 @@ Files: [`yarn/.yarnrc.yml`](yarn/.yarnrc.yml), [`yarn/package.json`](yarn/packag
 
 - `engines.node = ">=20"`, `engines.yarn = ">=4.14"`.
 - `packageManager = "yarn@4.5.0"` so corepack pins the right manager.
-- `scripts.preinstall = "npx -y only-allow yarn"`.
+- `devEngines.packageManager = { name: "yarn", version: ">=4.14", onFail: "error" }`. Enforced by corepack at install time. If a developer tries to run `npm/pnpm/bun` here, corepack aborts.
 
 ### Allowlisting build scripts
 

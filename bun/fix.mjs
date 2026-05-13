@@ -88,11 +88,40 @@ if (!Array.isArray(pkg.trustedDependencies)) {
 
 pkg.scripts ??= {};
 if (!pkg.scripts.preinstall) {
-  pkg.scripts.preinstall = "npx -y only-allow bun";
-  pkgChanges.push('scripts.preinstall = "npx -y only-allow bun"');
+  pkg.scripts.preinstall = "node ./preinstall.mjs";
+  pkgChanges.push('scripts.preinstall = "node ./preinstall.mjs"');
 }
 
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
+
+// Vendor the preinstall guard so the project does not have to fetch
+// anything from the network at install time. bun does not yet honor
+// devEngines.packageManager (oven-sh/bun#26512), so we use a tiny
+// inline check on the user agent.
+const preinstallPath = join(cwd, "preinstall.mjs");
+let wrotePreinstall = false;
+if (!existsSync(preinstallPath)) {
+  writeFileSync(
+    preinstallPath,
+    `#!/usr/bin/env node
+// Block installs from any manager other than bun.
+// bun does not yet honor devEngines.packageManager (oven-sh/bun#26512),
+// so we read the user agent that the running manager sets and bail out.
+// No network, no external dependencies, no npx.
+
+const ua = process.env.npm_config_user_agent || "";
+const expected = "bun";
+
+if (!ua.startsWith(expected + "/")) {
+  const detected = ua.split(" ")[0] || "unknown";
+  console.error(\`This project requires \${expected}. Detected: \${detected}\`);
+  console.error(\`Install with: \${expected} install\`);
+  process.exit(1);
+}
+`
+  );
+  wrotePreinstall = true;
+}
 
 console.log("bun hardening applied.\n");
 if (bunfigAdded.length) {
@@ -107,6 +136,11 @@ if (pkgChanges.length) {
 } else {
   console.log("package.json: already up to date.");
 }
+if (wrotePreinstall) {
+  console.log("\npreinstall.mjs: written (vendored guard, no network calls).");
+} else {
+  console.log("\npreinstall.mjs: already present, left untouched.");
+}
 
 console.log("\nNext steps:");
 console.log("  1. Requires bun 1.3+ for minimumReleaseAge. Check: bun --version");
@@ -114,4 +148,4 @@ console.log("  2. Delete node_modules and bun.lock, then reinstall to apply the 
 console.log("  3. If a package needs lifecycle scripts (sharp, esbuild, etc.), add it to");
 console.log("     trustedDependencies in package.json.");
 console.log("  4. In CI, set frozenLockfile = true to fail on lockfile drift.");
-console.log("  5. The preinstall guard blocks npm/pnpm/yarn from being used here.");
+console.log("  5. preinstall.mjs blocks npm/pnpm/yarn from being used here.");

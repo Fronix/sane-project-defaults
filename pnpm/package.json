@@ -8,7 +8,11 @@
     "node": ">=20",
     "pnpm": ">=11"
   },
-  "scripts": {
-    "preinstall": "npx -y only-allow pnpm"
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": ">=11",
+      "onFail": "error"
+    }
   }
 }

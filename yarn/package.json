@@ -8,7 +8,11 @@
     "node": ">=20",
     "yarn": ">=4.14"
   },
-  "scripts": {
-    "preinstall": "npx -y only-allow yarn"
+  "devEngines": {
+    "packageManager": {
+      "name": "yarn",
+      "version": ">=4.14",
+      "onFail": "error"
+    }
   }
 }

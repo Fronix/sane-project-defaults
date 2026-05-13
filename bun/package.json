@@ -9,6 +9,6 @@
   },
   "trustedDependencies": [],
   "scripts": {
-    "preinstall": "npx -y only-allow bun"
+    "preinstall": "node ./preinstall.mjs"
   }
 }

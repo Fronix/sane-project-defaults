@@ -109,10 +109,14 @@ if (!pkg.packageManager) {
   pkgChanges.push('packageManager = "pnpm@11.0.0"');
 }
 
-pkg.scripts ??= {};
-if (!pkg.scripts.preinstall) {
-  pkg.scripts.preinstall = "npx -y only-allow pnpm";
-  pkgChanges.push('scripts.preinstall = "npx -y only-allow pnpm"');
+pkg.devEngines ??= {};
+if (!pkg.devEngines.packageManager) {
+  pkg.devEngines.packageManager = {
+    name: "pnpm",
+    version: ">=11",
+    onFail: "error",
+  };
+  pkgChanges.push('devEngines.packageManager = pnpm >=11 (onFail: error)');
 }
 
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
@@ -142,4 +146,4 @@ console.log("  1. Requires pnpm 11+. Check: pnpm --version");
 console.log("  2. Delete node_modules and pnpm-lock.yaml, then reinstall to apply the new pins.");
 console.log("  3. If a package needs build scripts (sharp, esbuild, etc.), add it to");
 console.log("     onlyBuiltDependencies in pnpm-workspace.yaml.");
-console.log("  4. The preinstall guard blocks npm/yarn/bun from being used here.");
+console.log("  4. devEngines.packageManager blocks npm/yarn/bun from being used here.");

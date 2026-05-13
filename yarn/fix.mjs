@@ -71,10 +71,14 @@ if (!pkg.packageManager) {
   pkgChanges.push('packageManager = "yarn@4.5.0"');
 }
 
-pkg.scripts ??= {};
-if (!pkg.scripts.preinstall) {
-  pkg.scripts.preinstall = "npx -y only-allow yarn";
-  pkgChanges.push('scripts.preinstall = "npx -y only-allow yarn"');
+pkg.devEngines ??= {};
+if (!pkg.devEngines.packageManager) {
+  pkg.devEngines.packageManager = {
+    name: "yarn",
+    version: ">=4.14",
+    onFail: "error",
+  };
+  pkgChanges.push('devEngines.packageManager = yarn >=4.14 (onFail: error)');
 }
 
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
@@ -100,4 +104,4 @@ console.log("  3. If a package needs lifecycle scripts (sharp, esbuild, etc.), e
 console.log("     per-package via dependenciesMeta.<pkg>.built: true in package.json.");
 console.log("  4. To allowlist a package below the age gate, add it to");
 console.log("     npmPreapprovedPackages in .yarnrc.yml.");
-console.log("  5. The preinstall guard blocks npm/pnpm/bun from being used here.");
+console.log("  5. devEngines.packageManager (via corepack) blocks npm/pnpm/bun from being used here.");

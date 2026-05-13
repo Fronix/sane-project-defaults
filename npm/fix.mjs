@@ -68,10 +68,14 @@ if (!pkg.engines.npm) {
   pkgChanges.push('engines.npm = ">=11.10.0"');
 }
 
-pkg.scripts ??= {};
-if (!pkg.scripts.preinstall) {
-  pkg.scripts.preinstall = "npx -y only-allow npm";
-  pkgChanges.push('scripts.preinstall = "npx -y only-allow npm"');
+pkg.devEngines ??= {};
+if (!pkg.devEngines.packageManager) {
+  pkg.devEngines.packageManager = {
+    name: "npm",
+    version: ">=11.10.0",
+    onFail: "error",
+  };
+  pkgChanges.push('devEngines.packageManager = npm >=11.10.0 (onFail: error)');
 }
 
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
@@ -96,4 +100,4 @@ console.log("  2. Delete node_modules and package-lock.json, then reinstall to a
 console.log("  3. If a package needs build scripts (sharp, esbuild, etc.), run:");
 console.log("       npm rebuild <package-name>");
 console.log("     after install. npm has no per-package script allowlist.");
-console.log("  4. The preinstall guard blocks pnpm/yarn/bun from being used here.");
+console.log("  4. devEngines.packageManager blocks pnpm/yarn/bun from being used here.");
