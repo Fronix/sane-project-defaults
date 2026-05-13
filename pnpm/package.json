@@ -1,0 +1,14 @@
+{
+  "name": "pnpm-sane-defaults",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Example pnpm project with supply-chain hardening defaults",
+  "packageManager": "pnpm@11.0.0",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=11"
+  },
+  "scripts": {
+    "preinstall": "npx -y only-allow pnpm"
+  }
+}
