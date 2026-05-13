@@ -19,6 +19,7 @@ if (!existsSync(pkgPath)) {
 const NPMRC_DEFAULTS = {
   "save-exact": "true",
   "save-prefix": "",
+  "ignore-scripts": "true",
   "auto-install-peers": "true",
   "strict-peer-dependencies": "true",
 };

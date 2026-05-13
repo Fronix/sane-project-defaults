@@ -98,6 +98,7 @@ Files: [`pnpm/pnpm-workspace.yaml`](pnpm/pnpm-workspace.yaml), [`pnpm/.npmrc`](p
 | --- | --- | --- |
 | `save-exact` | `true` | Pins the exact version on install. |
 | `save-prefix` | empty | Belt-and-braces. |
+| `ignore-scripts` | `true` | Belt-and-braces with pnpm 11's default script blocking. Stops dependency lifecycle scripts dead even if someone later flips `dangerouslyAllowAllBuilds`. |
 | `auto-install-peers` | `true` | Peers get installed automatically. Convenience, not security. |
 | `strict-peer-dependencies` | `true` | Mismatched peer versions become hard errors, not warnings. Surfaces dependency-tree confusion early. |
 
