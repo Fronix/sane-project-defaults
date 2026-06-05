@@ -37,6 +37,10 @@ The fix script writes the manager's config file and merges a few keys into `pack
 
 After running, delete `node_modules` and the lockfile, then reinstall so the new pins take effect.
 
+## Machine-wide defaults
+
+To apply these defaults globally so every new project on the machine inherits them, see [GLOBAL.md](GLOBAL.md). It covers exact config paths for npm, pnpm, bun, and yarn on macOS, Windows, and Linux, plus the corepack setup that makes `packageManager` enforcement actually work.
+
 ## Version requirements
 
 | Manager | Minimum version | Why |
