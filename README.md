@@ -2,6 +2,8 @@
 
 Copy-pasteable supply-chain hardening defaults for JS/TS projects, one example per package manager: npm, pnpm, bun, yarn.
 
+> Want these defaults applied to every project on your machine, not just one? See [GLOBAL.md](GLOBAL.md) for the per-OS global config paths (macOS, Windows, Linux) and the exact snippets to drop in.
+
 ## Why
 
 Through 2025 and 2026 the npm ecosystem was hit by a string of supply-chain attacks: the September 2025 debug/chalk hijack, the Shai-Hulud worm, Glassworm, and the March 2026 Axios compromise. In every case, projects that installed with default settings were exposed to malicious code within minutes of publication, often via automatic execution of lifecycle scripts at install time.
@@ -36,10 +38,6 @@ node path/to/sane-project-defaults/yarn/fix.mjs
 The fix script writes the manager's config file and merges a few keys into `package.json`. It only adds missing keys, never overwrites values you have already set. Running it twice is a no-op.
 
 After running, delete `node_modules` and the lockfile, then reinstall so the new pins take effect.
-
-## Machine-wide defaults
-
-To apply these defaults globally so every new project on the machine inherits them, see [GLOBAL.md](GLOBAL.md). It covers exact config paths for npm, pnpm, bun, and yarn on macOS, Windows, and Linux, plus the corepack setup that makes `packageManager` enforcement actually work.
 
 ## Version requirements
 
